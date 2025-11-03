@@ -1,0 +1,33 @@
+services:
+  flibgolite:
+    image: vinser/flibgolite:v2.2.4
+    pull_policy: always
+    container_name: flibgolite
+    ports:
+      - "${FLIBGOLITE_PORT:-8085}:8085"
+    volumes:
+      - ${FLIBGOLITE_BOOKS_PATH:-./data/flibgolite/books/stock}:/flibgolite/books/stock
+      - ${FLIBGOLITE_DB_PATH:-./data/flibgolite/dbdata}:/flibgolite/dbdata
+      - ${FLIBGOLITE_LOGS_PATH:-./data/flibgolite/logs}:/flibgolite/logs
+    restart: unless-stopped
+    networks:
+      - opds-network
+
+  opds-webui:
+    image: lifegiver/opds-webui:0.0.1
+    pull_policy: always
+    container_name: opds-webui
+    ports:
+      - "${OPDS_WEBUI_PORT:-4567}:4567"
+    environment:
+      - OPDS_URL=${OPDS_URL:-http://flibgolite:8085}
+    depends_on:
+      - flibgolite
+    restart: unless-stopped
+    networks:
+      - opds-network
+
+networks:
+  opds-network:
+    driver: bridge
+
